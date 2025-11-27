@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+fake_useragent
+jinja2
+python-multipart
+requests
+beautifulsoup4
+google-genai

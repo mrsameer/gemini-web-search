@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ query }} - Gemini Web Search</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header class="header">
+        <a href="/" style="text-decoration: none;">
+            <div class="logo">Gemini Web Search</div>
+        </a>
+        <form action="/search" method="post">
+            <div class="input-group">
+                <input type="text" name="query" value="{{ query }}" required>
+                <button type="submit">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </button>
+            </div>
+        </form>
+        </form>
+        </form>
+    </header>
+
+    <div class="results-container">
+        {% if error %}
+        <div class="error-message">
+            <p>{{ error }}</p>
+        </div>
+        {% endif %}
+
+        {% if answer %}
+        <div class="ai-overview" style="display: block;">
+            <div class="ai-header">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="ai-icon">
+                    <path d="M12 2a10 10 0 1 0 10 10H12V2z"></path>
+                    <path d="M12 12 2.1 12a10.1 10.1 0 0 0 1.6 4.3"></path>
+                    <path d="M12 12 16.3 2.9a10 10 0 0 0-4.3-1.6"></path>
+                </svg>
+                <h2>AI Answer</h2>
+            </div>
+            <div class="ai-content">
+                {{ answer | safe }}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if sources %}
+        <h3 style="margin-bottom: 1rem; color: #94a3b8;">Sources</h3>
+        {% for source in sources %}
+        <div class="result-item">
+            <div class="result-title">
+                <a href="{{ source.uri }}" target="_blank">{{ source.title }}</a>
+            </div>
+            <span class="result-link">{{ source.uri }}</span>
+        </div>
+        {% endfor %}
+        {% elif not error %}
+        <div class="result-item">
+            <p>No sources found for "{{ query }}".</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Simple markdown parser for the answer if needed, though backend might handle it or we trust 'safe'
+        // Ideally we'd use a library like marked.js, but for now let's do basic bolding if not already HTML
+        document.addEventListener('DOMContentLoaded', function () {
+            const aiContent = document.querySelector('.ai-content');
+            if (aiContent) {
+                let text = aiContent.innerHTML;
+                // Basic bolding for **text**
+                text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                // Basic newlines to breaks if it looks like raw text
+                if (!text.includes('<p>') && !text.includes('<br>')) {
+                    text = text.replace(/\n/g, '<br>');
+                }
+                aiContent.innerHTML = text;
+            }
+        });
+    </script>
+</body>
+
+</html>
